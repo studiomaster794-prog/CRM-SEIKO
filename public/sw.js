@@ -1,4 +1,4 @@
-const CACHE = 'seiko-offline-6'
+const CACHE = 'seiko-offline-7'
 
 const PRE_CACHE = [
   './',
@@ -37,7 +37,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE)
 
-    // Se é navegação (abrir a página no navegador)
+    // Se � navega��o (abrir a p�gina no navegador)
     if (req.mode === 'navigate') {
       try {
         const controller = new AbortController()
@@ -55,7 +55,22 @@ self.addEventListener('fetch', (event) => {
       if (salvo) return salvo
     }
 
-    // Para arquivos estáticos (JS, CSS, imagens, manifest): Cache First com atualização em background
+    // O JavaScript e o CSS precisam receber a vers�o mais recente quando h� internet.
+    if (/\/assets\/app\.(js|css)$/.test(url.pathname)) {
+      try {
+        const res = await fetch(req)
+        if (res && res.ok) {
+          cache.put(req, res.clone())
+          return res
+        }
+      } catch {
+        const salvo = await cache.match(req)
+        if (salvo) return salvo
+        return Response.error()
+      }
+    }
+
+    // Para arquivos est�ticos (JS, CSS, imagens, manifest): Cache First com atualiza��o em background
     const salvo = await cache.match(req)
     if (salvo) {
       fetch(req).then((res) => {
@@ -77,3 +92,4 @@ self.addEventListener('fetch', (event) => {
     }
   })())
 })
+
