@@ -83,10 +83,10 @@ export function FormCliente({ inicial, onSalvo, onClose, onAbrir }) {
         </Campo>
       </div>
       <div className="grid-endereco">
-        <Campo label="Endereço">
+        <Campo label="Endere�o">
           <input value={f.endereco} onChange={(e) => set('endereco', e.target.value)} maxLength={180} placeholder="Rua" />
         </Campo>
-        <Campo label="Número">
+        <Campo label="N�mero">
           <input value={f.numero} onChange={(e) => set('numero', e.target.value)} maxLength={20} placeholder="119" />
         </Campo>
       </div>
@@ -94,16 +94,16 @@ export function FormCliente({ inicial, onSalvo, onClose, onAbrir }) {
         <Campo label="Bairro">
           <input value={f.bairro} onChange={(e) => set('bairro', e.target.value)} maxLength={80} placeholder="Areia Branca" />
         </Campo>
-        <Campo label="Ponto de referência">
-          <input value={f.referencia} onChange={(e) => set('referencia', e.target.value)} maxLength={120} placeholder="Próximo à padaria" />
+        <Campo label="Ponto de refer�ncia">
+          <input value={f.referencia} onChange={(e) => set('referencia', e.target.value)} maxLength={120} placeholder="Pr�ximo � padaria" />
         </Campo>
       </div>
-      <Campo label="Observações gerais">
+      <Campo label="Observa��es gerais">
         <textarea rows={2} value={f.observacoes} onChange={(e) => set('observacoes', e.target.value)} maxLength={2000} />
       </Campo>
       {dup && (
         <div className="alerta">
-          <p>Já existe um cadastro com este telefone: <strong>{dup.nome}</strong>.</p>
+          <p>J� existe um cadastro com este telefone: <strong>{dup.nome}</strong>.</p>
           <div className="row-btns">
             <button type="button" className="btn gold" onClick={() => onAbrir(dup.id)}>Abrir ficha</button>
             <button type="button" className="btn ghost" onClick={(evento) => enviar(evento, true)}>Cadastrar mesmo assim</button>
@@ -173,10 +173,10 @@ export function FormServico({ inicial, clienteId, onSalvo, onClose }) {
   return (
     <form className="form" onSubmit={enviar}>
       <div className="grid-2">
-        <Campo label="Data do serviço">
+        <Campo label="Data do servi�o">
           <input type="date" value={f.data} max={hojeISO()} onChange={(e) => set('data', e.target.value)} required />
         </Campo>
-        <Campo label="Tipo de serviço">
+        <Campo label="Tipo de servi�o">
           <input value={f.tipo} onChange={(e) => set('tipo', e.target.value)} list="tipos-servico" required maxLength={80} placeholder="Troca de bateria" />
         </Campo>
         <Campo label="Marca">
@@ -204,14 +204,14 @@ export function FormServico({ inicial, clienteId, onSalvo, onClose }) {
           <input value={outro} onChange={(e) => setOutro(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder="45" />
         </Campo>
       )}
-      {ate && <p className="dica">Garantia até {dataCurta(ate)}</p>}
-      <Campo label="Peças utilizadas">
+      {ate && <p className="dica">Garantia at� {dataCurta(ate)}</p>}
+      <Campo label="Pe�as utilizadas">
         <input value={f.pecas} onChange={(e) => set('pecas', e.target.value)} maxLength={500} />
       </Campo>
-      <Campo label="Diagnóstico técnico">
+      <Campo label="Diagn�stico t�cnico">
         <textarea rows={3} value={f.diagnostico} onChange={(e) => set('diagnostico', e.target.value)} maxLength={2000} />
       </Campo>
-      <Campo label="Observações importantes">
+      <Campo label="Observa��es importantes">
         <textarea rows={3} value={f.observacoes} onChange={(e) => set('observacoes', e.target.value)} maxLength={2000} placeholder="O que foi combinado com o cliente" />
       </Campo>
       <datalist id="tipos-servico">
@@ -223,7 +223,7 @@ export function FormServico({ inicial, clienteId, onSalvo, onClose }) {
       {erro && <p className="erro">{erro}</p>}
       <div className="row-btns fim">
         <button type="button" className="btn ghost" onClick={onClose}>Cancelar</button>
-        <button type="submit" className="btn gold" disabled={ocupado}>{ocupado ? 'Salvando...' : 'Salvar serviço'}</button>
+        <button type="submit" className="btn gold" disabled={ocupado}>{ocupado ? 'Salvando...' : 'Salvar servi�o'}</button>
       </div>
     </form>
   )
@@ -244,7 +244,7 @@ export function EscolherCliente({ clients, onEscolher, onClose, onCriar }) {
 
   return (
     <div className="form">
-      <Campo label="Cliente já cadastrado">
+      <Campo label="Cliente j� cadastrado">
         <input value={texto} onChange={(e) => setTexto(e.target.value)} autoFocus placeholder="Nome ou telefone" />
       </Campo>
       {buscar && (
@@ -314,6 +314,7 @@ export function FormPromissoria({ inicial, clienteId, clients, onSalvo, onClose,
   const [preco, setPreco] = useState('')
   const [pessoa, setPessoa] = useState(pessoaVazia)
   const [modoNovo, setModoNovo] = useState(!inicial && !clienteId)
+  const [buscaCliente, setBuscaCliente] = useState('')
   const [ligadoId, setLigadoId] = useState('')
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
@@ -328,6 +329,15 @@ export function FormPromissoria({ inicial, clienteId, clients, onSalvo, onClose,
       .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
       .slice(0, 5)
   }, [clients, termo, digTel, modoNovo, ligadoId])
+
+  const clientesEncontrados = useMemo(() => {
+    const q = buscaCliente.trim().toLowerCase()
+    if (q.length < 2) return []
+    const digitos = q.replace(/\D/g, '')
+    return (clients || [])
+      .filter((c) => [c.nome, c.telefone, c.cpf].join(' ').toLowerCase().includes(q) || (digitos.length >= 3 && String(c.telefone || '').includes(digitos)))
+      .slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).slice(0, 8)
+  }, [clients, buscaCliente])
 
   function aplicarCliente(c) {
     setLigadoId(c.id)
@@ -403,7 +413,7 @@ export function FormPromissoria({ inicial, clienteId, clients, onSalvo, onClose,
       const cheio = id ? (clients || []).find((c) => c.id === id) : null
       if (cheio) {
         aplicarCliente(cheio)
-        setErro(`Este telefone já é de ${cheio.nome}. Os dados foram preenchidos. Confira e registre de novo.`)
+        setErro(`Este telefone j� � de ${cheio.nome}. Os dados foram preenchidos. Confira e registre de novo.`)
         return null
       }
       throw err
@@ -445,6 +455,27 @@ export function FormPromissoria({ inicial, clienteId, clients, onSalvo, onClose,
 
   return (
     <form className="form" onSubmit={enviar}>
+      {!inicial && (
+        <div className="seletor-cliente-prom" role="group" aria-label="Tipo de cliente">
+          <button type="button" className={`btn ${modoNovo ? 'gold' : 'ghost'}`} onClick={() => { setModoNovo(true); setBuscaCliente(''); set('clienteId', '') }}>Novo cliente</button>
+          <button type="button" className={`btn ${!modoNovo ? 'gold' : 'ghost'}`} onClick={() => { setModoNovo(false); setPessoa(pessoaVazia); setLigadoId(''); setBuscaCliente('') }}>Cliente cadastrado</button>
+        </div>
+      )}
+      {!inicial && !modoNovo && !cliente && (
+        <div className="campo">
+          <span>Buscar cliente pelo nome ou telefone</span>
+          <input value={buscaCliente} onChange={(e) => setBuscaCliente(e.target.value)} placeholder="Digite pelo menos 2 letras" />
+          {clientesEncontrados.length > 0 && (
+            <div className="escolha">
+              {clientesEncontrados.map((c) => (
+                <button type="button" key={c.id} onClick={() => { set('clienteId', c.id); setBuscaCliente('') }}>
+                  <strong>{c.nome}</strong><span>{formatPhone(c.telefone) || 'Sem telefone'}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {modoNovo && (
         <>
           <div className="grid-nome-nasc">
@@ -460,13 +491,13 @@ export function FormPromissoria({ inicial, clienteId, clients, onSalvo, onClose,
               {sugestoes.map((c) => (
                 <button type="button" key={c.id} onClick={() => aplicarCliente(c)}>
                   <strong>{c.nome}</strong>
-                  <span>{formatPhone(c.telefone)}{linhaEndereco(c) ? ` · ${linhaEndereco(c)}` : ''}</span>
+                  <span>{formatPhone(c.telefone)}{linhaEndereco(c) ? ` � ${linhaEndereco(c)}` : ''}</span>
                 </button>
               ))}
             </div>
           )}
           {ligadoId && (
-            <p className="ok">Cadastro encontrado. Confira os dados abaixo. <button type="button" className="link" onClick={() => { setLigadoId(''); setPessoa(pessoaVazia); set('clienteId', '') }}>Não é este cliente</button></p>
+            <p className="ok">Cadastro encontrado. Confira os dados abaixo. <button type="button" className="link" onClick={() => { setLigadoId(''); setPessoa(pessoaVazia); set('clienteId', '') }}>N�o � este cliente</button></p>
           )}
           <div className="grid-2">
             <Campo label="Telefone / WhatsApp">
@@ -477,31 +508,31 @@ export function FormPromissoria({ inicial, clienteId, clients, onSalvo, onClose,
             </Campo>
           </div>
           <div className="grid-endereco-completo">
-            <Campo label="Endereço">
+            <Campo label="Endere�o">
               <input value={pessoa.endereco} onChange={(e) => setPessoa((atual) => ({ ...atual, endereco: e.target.value }))} maxLength={180} placeholder="Rua" />
             </Campo>
-            <Campo label="Número">
+            <Campo label="N�mero">
               <input value={pessoa.numero} onChange={(e) => setPessoa((atual) => ({ ...atual, numero: e.target.value }))} maxLength={20} placeholder="119" />
             </Campo>
             <Campo label="Bairro">
               <input value={pessoa.bairro} onChange={(e) => setPessoa((atual) => ({ ...atual, bairro: e.target.value }))} maxLength={80} placeholder="Areia Branca" />
             </Campo>
           </div>
-          <Campo label="Ponto de referência">
-            <input value={pessoa.referencia} onChange={(e) => setPessoa((atual) => ({ ...atual, referencia: e.target.value }))} maxLength={120} placeholder="Próximo à padaria" />
+          <Campo label="Ponto de refer�ncia">
+            <input value={pessoa.referencia} onChange={(e) => setPessoa((atual) => ({ ...atual, referencia: e.target.value }))} maxLength={120} placeholder="Pr�ximo � padaria" />
           </Campo>
         </>
       )}
       {!modoNovo && cliente && (
         <article className="resumo-prom cliente-venda">
           <p className="largo ok"><span>Cliente</span>{cliente.nome}</p>
-          <p><span>Telefone</span>{formatPhone(cliente.telefone) || '—'}</p>
-          <p><span>CPF</span>{formatCpf(cliente.cpf) || '—'}</p>
-          <p className="largo"><span>Endereço</span>{linhaEndereco(cliente) || '—'}</p>
+          <p><span>Telefone</span>{formatPhone(cliente.telefone) || '-'}</p>
+          <p><span>CPF</span>{formatCpf(cliente.cpf) || '-'}</p>
+          <p className="largo"><span>Endere�o</span>{linhaEndereco(cliente) || '-'}</p>
         </article>
       )}
       {!modoNovo && cliente && !inicial && (
-        <p className="ok">Dados de {cliente.nome} preenchidos. Só falta o produto desta venda.</p>
+        <p className="ok">Dados de {cliente.nome} preenchidos. S� falta o produto desta venda.</p>
       )}
       {!modoNovo && cliente && (
         <div className="row-btns">
@@ -515,7 +546,7 @@ export function FormPromissoria({ inicial, clienteId, clients, onSalvo, onClose,
       )}
       <div className="add-produto">
         <Campo label="Produto desta venda">
-          <input value={produto} onChange={(e) => setProduto(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); adicionarProduto() } }} maxLength={180} placeholder="Relógio Orient masculino" autoFocus={!!cliente && !inicial} />
+          <input value={produto} onChange={(e) => setProduto(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); adicionarProduto() } }} maxLength={180} placeholder="Rel�gio Orient masculino" autoFocus={!!cliente && !inicial} />
         </Campo>
         <Campo label="Valor">
           <input value={preco} onChange={(e) => setPreco(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); adicionarProduto() } }} inputMode="decimal" placeholder="0,00" />
@@ -529,7 +560,7 @@ export function FormPromissoria({ inicial, clienteId, clients, onSalvo, onClose,
               <span><strong>{item.produto}</strong></span>
               <span className="pag-valor">
                 <strong>{moeda(item.valor)}</strong>
-                <button type="button" className="btn-x" aria-label="Excluir produto" onClick={() => setItens((atual) => atual.filter((_, idx) => idx !== i))}>×</button>
+                <button type="button" className="btn-x" aria-label="Excluir produto" onClick={() => setItens((atual) => atual.filter((_, idx) => idx !== i))}>�</button>
               </span>
             </li>
           ))}
@@ -551,7 +582,7 @@ export function FormPromissoria({ inicial, clienteId, clients, onSalvo, onClose,
         <span>Entrada: <b>{moeda(entradaN)}</b></span>
         <span>Devendo: <b className={devendo > 0.01 ? 'txt-devendo' : ''}>{moeda(devendo)}</b></span>
       </div>
-      <Campo label="Observações">
+      <Campo label="Observa��es">
         <textarea rows={1} value={f.observacoes} onChange={(e) => set('observacoes', e.target.value)} maxLength={2000} placeholder="Opcional" />
       </Campo>
       {erro && <p className="erro">{erro}</p>}
@@ -599,11 +630,11 @@ export function FormPagamento({ promissoria, hoje, onSalvo, onClose }) {
         <select value={f.forma} onChange={(e) => setF({ ...f, forma: e.target.value })}>
           <option>Dinheiro</option>
           <option>Pix</option>
-          <option>Cartão</option>
-          <option>Transferência</option>
+          <option>Cart�o</option>
+          <option>Transfer�ncia</option>
         </select>
       </Campo>
-      <Campo label="Observação">
+      <Campo label="Observa��o">
         <input value={f.obs} onChange={(e) => setF({ ...f, obs: e.target.value })} maxLength={400} />
       </Campo>
       {erro && <p className="erro">{erro}</p>}
@@ -672,7 +703,7 @@ export function FormProduto({ promissoria, substituirIndex, onSalvo, onClose }) 
     <form className="form" onSubmit={enviar}>
       {atual ? <p className="dica">Arrume o nome ou o valor e salve.</p> : <p className="dica">Pode acrescentar outro produto nesta mesma venda.</p>}
       <Campo label="Produto">
-        <input value={produto} onChange={(e) => setProduto(e.target.value)} maxLength={180} placeholder="Relógio Orient masculino" autoFocus required />
+        <input value={produto} onChange={(e) => setProduto(e.target.value)} maxLength={180} placeholder="Rel�gio Orient masculino" autoFocus required />
       </Campo>
       <Campo label="Valor">
         <input value={preco} onChange={(e) => setPreco(e.target.value)} inputMode="decimal" placeholder="0,00" required />
@@ -685,3 +716,4 @@ export function FormProduto({ promissoria, substituirIndex, onSalvo, onClose }) 
     </form>
   )
 }
+
