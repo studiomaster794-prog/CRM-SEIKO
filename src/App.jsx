@@ -27,11 +27,11 @@ function salvarLidas(set) {
 const MENU = [
   ['dashboard', 'Painel', 'home', '#/'],
   ['clientes', 'Clientes', 'users', '#/clientes'],
-  ['promissorias', 'Promissórias', 'note', '#/promissorias'],
-  ['servicos', 'Serviços', 'wrench', '#/servicos'],
+  ['promissorias', 'Promiss�rias', 'note', '#/promissorias'],
+  ['servicos', 'Servi�os', 'wrench', '#/servicos'],
   ['garantias', 'Garantias', 'shield', '#/garantias'],
   ['aniversarios', 'Aniversariantes', 'cake', '#/aniversarios'],
-  ['notificacoes', 'Notificações', 'bell', '#/notificacoes'],
+  ['notificacoes', 'Notifica��es', 'bell', '#/notificacoes'],
   ['ajustes', 'Ajustes', 'gear', '#/ajustes'],
 ]
 
@@ -50,7 +50,7 @@ function Modal({ titulo, onClose, className = '', children }) {
       <div className={`modal ${className}`} role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
         <header>
           <h2 id="modal-titulo">{titulo}</h2>
-          <button type="button" className="fechar" onClick={onClose} aria-label="Fechar">×</button>
+          <button type="button" className="fechar" onClick={onClose} aria-label="Fechar">�</button>
         </header>
         {children}
       </div>
@@ -68,7 +68,7 @@ function Acesso({ configurar, onOk, offline }) {
   async function enviar(evento) {
     evento.preventDefault()
     if (configurar && senha !== confirma) {
-      setErro('As senhas não conferem')
+      setErro('As senhas n�o conferem')
       return
     }
     setOcupado(true)
@@ -164,6 +164,32 @@ export default function App() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!sessao?.autenticado) return undefined
+    let ativo = true
+    const atualizarDaNuvem = async () => {
+      if (!ativo || document.visibilityState !== 'visible') return
+      try {
+        const lista = await api('/api/data')
+        if (ativo) setDados(lista)
+      } catch {
+        // Mant�m os dados j� carregados se a conex�o oscilar.
+      }
+    }
+    const aoVoltar = () => {
+      if (document.visibilityState === 'visible') atualizarDaNuvem()
+    }
+    const intervalo = window.setInterval(atualizarDaNuvem, 20000)
+    window.addEventListener('focus', atualizarDaNuvem)
+    document.addEventListener('visibilitychange', aoVoltar)
+    return () => {
+      ativo = false
+      window.clearInterval(intervalo)
+      window.removeEventListener('focus', atualizarDaNuvem)
+      document.removeEventListener('visibilitychange', aoVoltar)
+    }
+  }, [sessao?.autenticado])
+
   useEffect(() => aoMudarRede(setRede), [])
 
   useEffect(() => {
@@ -236,11 +262,11 @@ export default function App() {
   }
 
   async function excluirPromissoria(promissoria) {
-    if (!window.confirm('Excluir esta promissória?')) return
+    if (!window.confirm('Excluir esta promiss�ria?')) return
     await api(`/api/promissorias/${promissoria.id}`, { method: 'DELETE' })
     await recarregar()
     setModal(null)
-    setToast('Promissória excluída')
+    setToast('Promiss�ria exclu�da')
   }
 
   async function excluirPagamento(promissoria, pag) {
@@ -248,7 +274,7 @@ export default function App() {
     const salvo = await api(`/api/promissorias/${promissoria.id}/pagamentos/${pag.id}`, { method: 'DELETE' })
     await recarregar()
     setModal({ tipo: 'detalhe-prom', promissoria: salvo })
-    setToast('Pagamento excluído')
+    setToast('Pagamento exclu�do')
   }
 
   function itensDaProm(promissoria) {
@@ -286,7 +312,7 @@ export default function App() {
     }
     if (!window.confirm(`Excluir o produto "${item.produto}"?`)) return
     await salvarItens(promissoria, itens.filter((_, i) => i !== idx))
-    setToast('Produto excluído')
+    setToast('Produto exclu�do')
   }
 
   async function excluirEntrada(promissoria) {
@@ -305,29 +331,29 @@ export default function App() {
     })
     await recarregar()
     setModal({ tipo: 'detalhe-prom', promissoria: salvo })
-    setToast('Entrada excluída')
+    setToast('Entrada exclu�da')
   }
 
   async function excluirCliente(cliente) {
     const n = dados.services.filter((s) => s.clienteId === cliente.id).length
     const notas = (dados.promissorias || []).filter((p) => p.clienteId === cliente.id).length
     const extra = [
-      n ? `${n} serviço(s)` : '',
-      notas ? `${notas} promissória(s)` : '',
+      n ? `${n} servi�o(s)` : '',
+      notas ? `${notas} promiss�ria(s)` : '',
     ].filter(Boolean).join(' e ')
-    const aviso = extra ? ` Também saem ${extra}.` : ''
+    const aviso = extra ? ` Tamb�m saem ${extra}.` : ''
     if (!window.confirm(`Excluir ${cliente.nome}?${aviso}`)) return
     await api(`/api/clients/${cliente.id}`, { method: 'DELETE' })
     await recarregar()
     window.location.hash = '#/clientes'
-    setToast('Cliente excluído')
+    setToast('Cliente exclu�do')
   }
 
   async function excluirServico(servico) {
-    if (!window.confirm('Excluir este serviço do histórico?')) return
+    if (!window.confirm('Excluir este servi�o do hist�rico?')) return
     await api(`/api/services/${servico.id}`, { method: 'DELETE' })
     await recarregar()
-    setToast('Serviço excluído')
+    setToast('Servi�o exclu�do')
   }
 
   if (!sessao) {
@@ -364,7 +390,7 @@ export default function App() {
         </nav>
         <footer className="side-foot">
           <p className="cidade"><Icon name="pin" /> Cururupu-MA</p>
-          <small>Studio Seiko © {ano}</small>
+          <small>Studio Seiko � {ano}</small>
         </footer>
       </aside>
       <div className="main">
@@ -377,7 +403,7 @@ export default function App() {
               <Icon name="user" />
             </span>
             <div className="ola">
-              <h1>Olá, {primeiroNome(sessao.nome)}!</h1>
+              <h1>Ol�, {primeiroNome(sessao.nome)}!</h1>
               <p className={rede.pendente ? 'rede-local' : ''}>{rede.texto}</p>
             </div>
           </div>
@@ -393,13 +419,13 @@ export default function App() {
               href="#/notificacoes"
               className="btn-icon-top"
               onClick={marcarTodasLidas}
-              title={totalPendencias > 0 ? `${totalPendencias} nova(s) notificação(ões)` : 'Sem novas notificações'}
-              aria-label="Notificações"
+              title={totalPendencias > 0 ? `${totalPendencias} nova(s) notifica��o(�es)` : 'Sem novas notifica��es'}
+              aria-label="Notifica��es"
             >
               <Icon name="bell" />
               {totalPendencias > 0 && <span className="badge-notif">{totalPendencias > 9 ? '9+' : totalPendencias}</span>}
             </a>
-            <button type="button" className="btn-icon-top btn-power" onClick={sair} title="Encerrar sessão" aria-label="Sair">
+            <button type="button" className="btn-icon-top btn-power" onClick={sair} title="Encerrar sess�o" aria-label="Sair">
               <Icon name="power" />
             </button>
           </div>
@@ -457,7 +483,7 @@ export default function App() {
         </Modal>
       )}
       {modal?.tipo === 'servico' && (
-        <Modal titulo={modal.servico ? 'Editar serviço' : 'Novo serviço'} onClose={() => setModal(null)}>
+        <Modal titulo={modal.servico ? 'Editar servi�o' : 'Novo servi�o'} onClose={() => setModal(null)}>
           <FormServico
             inicial={modal.servico}
             clienteId={modal.clienteId}
@@ -465,7 +491,7 @@ export default function App() {
             onSalvo={async () => {
               await recarregar()
               setModal(null)
-              setToast('Serviço registrado')
+              setToast('Servi�o registrado')
               window.location.hash = `#/clientes/${modal.clienteId}`
             }}
           />
@@ -482,7 +508,7 @@ export default function App() {
         </Modal>
       )}
       {modal?.tipo === 'promissoria' && (
-        <Modal titulo={modal.promissoria ? 'Editar promissória' : 'Nova promissória'} className="modal-promissoria" onClose={() => setModal(null)}>
+        <Modal titulo={modal.promissoria ? 'Editar promiss�ria' : 'Nova promiss�ria'} className="modal-promissoria" onClose={() => setModal(null)}>
           <FormPromissoria
             inicial={modal.promissoria}
             clienteId={modal.clienteId}
@@ -492,14 +518,14 @@ export default function App() {
             onSalvo={async (salvo) => {
               await recarregar()
               setModal(null)
-              setToast('Promissória salva')
+              setToast('Promiss�ria salva')
               window.location.hash = `#/clientes/${salvo.clienteId || modal.clienteId}`
             }}
           />
         </Modal>
       )}
       {modal?.tipo === 'detalhe-prom' && (
-        <Modal titulo="Promissória" onClose={() => setModal(null)}>
+        <Modal titulo="Promiss�ria" onClose={() => setModal(null)}>
           <DetalhePromissoria
             p={modal.promissoria}
             cliente={dados.clients.find((c) => c.id === modal.promissoria.clienteId)}
@@ -547,7 +573,7 @@ export default function App() {
         </Modal>
       )}
       {modal?.tipo === 'nota' && (
-        <Modal titulo="Nota promissória" onClose={() => setModal(null)}>
+        <Modal titulo="Nota promiss�ria" onClose={() => setModal(null)}>
           <div className="nota-preview">
             <FolhaNota
               p={modal.promissoria}
@@ -566,3 +592,4 @@ export default function App() {
     </div>
   )
 }
+
