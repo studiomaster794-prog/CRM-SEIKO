@@ -14,7 +14,7 @@
   --line-gold: rgba(212, 175, 55, 0.28);
   --line-gold-soft: rgba(212, 175, 55, 0.14);
 
-  /* Ouro Relojoeiro de Alta Precisão (Champagne Gold) */
+  /* Ouro Relojoeiro de Alta Precis�o (Champagne Gold) */
   --gold: #d4af37;
   --gold-2: #e8cf82;
   --gold-light: #f7e7b4;
@@ -46,7 +46,7 @@
   --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
   --shadow-glow: 0 0 24px rgba(212, 175, 55, 0.12);
 
-  /* Transição Global Fluida */
+  /* Transi��o Global Fluida */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   color-scheme: dark;
@@ -236,7 +236,7 @@ button, a {
 }
 
 /* ==========================================================================
-   ÁREA PRINCIPAL & TOPBAR
+   �REA PRINCIPAL & TOPBAR
    ========================================================================== */
 .main {
   flex: 1;
@@ -981,7 +981,7 @@ tbody tr:hover td {
   color: var(--gold-light);
 }
 
-/* Atalhos de Ação Rápida */
+/* Atalhos de A��o R�pida */
 .acoes {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1016,7 +1016,7 @@ tbody tr:hover td {
 }
 
 /* ==========================================================================
-   BOTÕES & CONTROLES
+   BOT�ES & CONTROLES
    ========================================================================== */
 .btn {
   display: inline-flex;
@@ -1153,7 +1153,7 @@ tbody tr:hover td {
 }
 
 /* ==========================================================================
-   FILTROS, FORMULÁRIOS & CAMPOS
+   FILTROS, FORMUL�RIOS & CAMPOS
    ========================================================================== */
 .filtros {
   display: grid;
@@ -1475,7 +1475,7 @@ button.lista-main {
 }
 
 /* ==========================================================================
-   ABAS / PILLS DE NAVEGAÇÃO
+   ABAS / PILLS DE NAVEGA��O
    ========================================================================== */
 .abas {
   display: flex;
@@ -1818,6 +1818,14 @@ button.lista-main {
   width: min(720px, 100%);
 }
 
+.seletor-cliente-prom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
 .resumo-venda-compacto {
   display: flex;
   align-items: center;
@@ -2034,7 +2042,7 @@ button.link:hover {
   transform: translateY(-1px);
 }
 
-/* Folha de Nota Promissória (Impressão / Preview) */
+/* Folha de Nota Promiss�ria (Impress�o / Preview) */
 .nota-preview .folha-print {
   display: block;
 }
@@ -2211,11 +2219,20 @@ button.link:hover {
     border-radius: 14px;
   }
 
+  .seletor-cliente-prom .btn {
+    flex: 1 1 140px;
+    min-height: 42px;
+  }
+
+  .modal .row-btns.fim .btn {
+    min-height: 42px;
+  }
+
   .resumo-prom {
     grid-template-columns: 1fr;
   }
 
-  /* Compactação dos cards de promissórias e devedores no mobile */
+  /* Compacta��o dos cards de promiss�rias e devedores no mobile */
   .lista {
     gap: 6px;
   }
@@ -2296,7 +2313,7 @@ button.link:hover {
 }
 
 /* ==========================================================================
-   COMPACTAÇÃO PARA NOTEBOOKS (TELAS COM ALTURA REDUZIDA <= 850px)
+   COMPACTA��O PARA NOTEBOOKS (TELAS COM ALTURA REDUZIDA <= 850px)
    ========================================================================== */
 @media (max-height: 850px) {
   .modal {
@@ -2339,7 +2356,7 @@ button.link:hover {
 }
 
 /* ==========================================================================
-   ESTILOS DE IMPRESSÃO
+   ESTILOS DE IMPRESS�O
    ========================================================================== */
 @media print {
   .shell,
@@ -2371,7 +2388,7 @@ button.link:hover {
 }
 
 /* ==========================================================================
-   TELA DE NOTIFICAÇÕES & ABAS
+   TELA DE NOTIFICA��ES & ABAS
    ========================================================================== */
 .filtro-notifs {
   display: flex;
@@ -2452,4 +2469,5 @@ button.link:hover {
   background: rgba(244, 63, 94, 0.04);
   border-left: 3px solid #f43f5e;
 }
+
 
